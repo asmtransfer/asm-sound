@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'ASM_SOUND_Android_1.0_Beta.zip'
+      - 'ASM_SOUND_Android*.zip'
+      - '.github/workflows/android.yml'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,9 +17,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: unzip -q ASM_SOUND_Android_1.0_Beta.zip
-      - run: gradle -p ASM_SOUND_Android assembleDebug --no-daemon
+      - name: Extract project
+        run: |
+          mkdir -p source
+          archive=$(find . -maxdepth 1 -name 'ASM_SOUND_Android*.zip' -print -quit)
+          unzip -q "$archive" -d source
+          find source -name settings.gradle -o -name settings.gradle.kts
+      - name: Build APK
+        run: |
+          settings=$(find source \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          gradle -p "$(dirname "$settings")" assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ASM-SOUND-APK
-          path: ASM_SOUND_Android/app/build/outputs/apk/debug/*.apk
+          path: source/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

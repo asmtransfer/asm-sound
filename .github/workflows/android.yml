@@ -58,7 +58,7 @@ jobs:
           s=p.read_text()
           s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>2',s)
           assert n==1
-          s,n=re.subn(r'(versionName\s*(?:=\s*)?)["'][^"']+["']',r'\g<1>"1.0.1-beta"',s)
+          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.0.1-beta"',s)
           assert n==1
           p.write_text(s)
           PY

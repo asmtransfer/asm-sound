@@ -95,3 +95,5 @@ jobs:
 # Build with configured repository signing secret
 
 # Control rebuild: verify installation over previous signed APK
+
+# Retry startup failure for version 1.2

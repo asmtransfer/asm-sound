@@ -57,3 +57,5 @@ jobs:
           name: ASM-SOUND-APK
           path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+# Build with configured repository signing secret

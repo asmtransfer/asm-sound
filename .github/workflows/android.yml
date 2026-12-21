@@ -48,6 +48,20 @@ jobs:
           printf '%s' "$ASM_SIGNING_KEY" | base64 --decode > "$HOME/.android/debug.keystore"
           chmod 600 "$HOME/.android/debug.keystore"
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+      - name: Set control update version
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          files=list(pathlib.Path('source').glob('**/app/build.gradle'))+list(pathlib.Path('source').glob('**/app/build.gradle.kts'))
+          assert len(files)==1, files
+          p=files[0]
+          s=p.read_text()
+          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>2',s)
+          assert n==1
+          s,n=re.subn(r'(versionName\s*(?:=\s*)?)["'][^"']+["']',r'\g<1>"1.0.1-beta"',s)
+          assert n==1
+          p.write_text(s)
+          PY
       - name: Build APK
         run: |
           settings=$(find source \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
@@ -61,10 +75,13 @@ jobs:
           "$signer" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out "$apk.signed" "$apk"
           mv "$apk.signed" "$apk"
           rm -f "$apk.signed.idsig"
-          "$signer" verify --verbose --print-certs "$apk"
+          "$signer" verify --verbose --print-certs "$apk" | tee /tmp/asm-cert.txt
+          grep -qi "d68a6be4ff35187a1ba37315c50383f923fec73ef8d0c40b7e6a9f587acf1f2b" /tmp/asm-cert.txt
           keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep SHA256
           aapt="$(dirname "$signer")/aapt"
-          "$aapt" dump badging "$apk" | head -5
+          "$aapt" dump badging "$apk" > /tmp/asm-badging.txt
+          head -5 /tmp/asm-badging.txt
+          grep -F "name='md.asmtransfer.sound' versionCode='2'" /tmp/asm-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ASM-SOUND-APK

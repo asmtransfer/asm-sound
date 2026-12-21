@@ -39,6 +39,15 @@ jobs:
           <path android:fillColor="#F4C544" android:pathData="M51,83 L59,88 L51,93 Z"/>
           </vector>
           ICON
+      - name: Restore permanent signing key
+        env:
+          ASM_SIGNING_KEY: ${{ secrets.ASM_SIGNING_KEY }}
+        run: |
+          test -n "$ASM_SIGNING_KEY" || { echo 'ASM_SIGNING_KEY secret is missing'; exit 1; }
+          mkdir -p "$HOME/.android"
+          printf '%s' "$ASM_SIGNING_KEY" | base64 --decode > "$HOME/.android/debug.keystore"
+          chmod 600 "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
       - name: Build APK
         run: |
           settings=$(find source \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)

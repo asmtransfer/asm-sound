@@ -23,18 +23,8 @@ jobs:
           archive=$(find . -maxdepth 1 -name 'ASM_SOUND_Android*.zip' -print -quit)
           unzip -q "$archive" -d source
           find source -name settings.gradle -o -name settings.gradle.kts
-      - name: Inspect Android playback integration
-        run: |
-          find source -name '*.java' -o -name '*.kt' -o -name AndroidManifest.xml
-          find source -name '*.java' -o -name AndroidManifest.xml | while read -r f; do echo "=== $f"; cat "$f"; done
-          python3 - <<'PY'
-          import pathlib,re
-          for p in pathlib.Path('source').rglob('*.html'):
-              print('HTML',p)
-              s=p.read_text()
-              for m in re.finditer(r'mediaSession|new Audio\(|<audio|setActionHandler|AudioContext|function (?:play|pause|next|prev)\w*',s,re.I):
-                  print(s[max(0,m.start()-100):m.start()+180])
-          PY
+      - name: Apply native media session
+        run: python3 patches/media_session.py
       - name: Update launcher icon
         run: |
           res=$(find source -type d -path '*/app/src/main/res' -print -quit)
@@ -68,9 +58,9 @@ jobs:
           assert len(files)==1, files
           p=files[0]
           s=p.read_text()
-          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>2',s)
+          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>3',s)
           assert n==1
-          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.0.1-beta"',s)
+          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.1-beta"',s)
           assert n==1
           p.write_text(s)
           PY
@@ -93,7 +83,7 @@ jobs:
           aapt="$(dirname "$signer")/aapt"
           "$aapt" dump badging "$apk" > /tmp/asm-badging.txt
           head -5 /tmp/asm-badging.txt
-          grep -F "name='md.asmtransfer.sound' versionCode='2'" /tmp/asm-badging.txt
+          grep -F "name='md.asmtransfer.sound' versionCode='3'" /tmp/asm-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ASM-SOUND-APK

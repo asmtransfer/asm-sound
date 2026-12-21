@@ -26,11 +26,15 @@ jobs:
       - name: Inspect library and persistence hooks
         run: |
           python3 - <<'PY'
-          import pathlib,re
-          p=next(pathlib.Path('source').rglob('index.html'))
-          s=p.read_text()
-          for m in re.finditer(r'indexedDB|createObjectURL|tracks\\s*=|tracks\\.push|function load\\(|function renderLibrary|localStorage|files\\b|</script>',s):
-              print(s[max(0,m.start()-120):m.start()+350])
+          import pathlib
+          s=next(pathlib.Path('source').rglob('index.html')).read_text()
+          for term in ['indexedDB','createObjectURL','tracks=','tracks.push','function load(','function renderLibrary','localStorage','</script>']:
+              start=0
+              while True:
+                  i=s.find(term,start)
+                  if i<0: break
+                  print(term,s[max(0,i-120):i+450])
+                  start=i+len(term)
           PY
       - name: Apply native media session
         run: python3 patches/media_session.py

@@ -33,6 +33,8 @@ jobs:
         run: python3 patches/queue.py
       - name: Apply personal EQ presets
         run: python3 patches/eq_presets.py
+      - name: Apply sleep timer
+        run: python3 patches/sleep_timer.py
       - name: Update launcher icon
         run: |
           res=$(find source -type d -path '*/app/src/main/res' -print -quit)
@@ -66,9 +68,9 @@ jobs:
           assert len(files)==1, files
           p=files[0]
           s=p.read_text()
-          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>12',s)
+          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>13',s)
           assert n==1
-          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.5-beta"',s)
+          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.6-beta"',s)
           assert n==1
           p.write_text(s)
           PY
@@ -91,7 +93,7 @@ jobs:
           aapt="$(dirname "$signer")/aapt"
           "$aapt" dump badging "$apk" > /tmp/asm-badging.txt
           head -5 /tmp/asm-badging.txt
-          grep -F "name='md.asmtransfer.sound' versionCode='12'" /tmp/asm-badging.txt
+          grep -F "name='md.asmtransfer.sound' versionCode='13'" /tmp/asm-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ASM-SOUND-APK

@@ -23,6 +23,18 @@ jobs:
           archive=$(find . -maxdepth 1 -name 'ASM_SOUND_Android*.zip' -print -quit)
           unzip -q "$archive" -d source
           find source -name settings.gradle -o -name settings.gradle.kts
+      - name: Inspect Android playback integration
+        run: |
+          find source -name '*.java' -o -name '*.kt' -o -name AndroidManifest.xml
+          find source -name '*.java' -o -name AndroidManifest.xml | while read -r f; do echo "=== $f"; cat "$f"; done
+          python3 - <<'PY'
+          import pathlib,re
+          for p in pathlib.Path('source').rglob('*.html'):
+              print('HTML',p)
+              s=p.read_text()
+              for m in re.finditer(r'mediaSession|new Audio\(|<audio|setActionHandler|AudioContext|function (?:play|pause|next|prev)\w*',s,re.I):
+                  print(s[max(0,m.start()-100):m.start()+180])
+          PY
       - name: Update launcher icon
         run: |
           res=$(find source -type d -path '*/app/src/main/res' -print -quit)

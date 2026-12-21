@@ -29,6 +29,8 @@ jobs:
         run: python3 patches/media_library.py
       - name: Apply library views
         run: python3 patches/library_views.py
+      - name: Apply playback queue
+        run: python3 patches/queue.py
       - name: Update launcher icon
         run: |
           res=$(find source -type d -path '*/app/src/main/res' -print -quit)
@@ -62,9 +64,9 @@ jobs:
           assert len(files)==1, files
           p=files[0]
           s=p.read_text()
-          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>7',s)
+          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>8',s)
           assert n==1
-          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.3.2-beta"',s)
+          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.4-beta"',s)
           assert n==1
           p.write_text(s)
           PY
@@ -87,7 +89,7 @@ jobs:
           aapt="$(dirname "$signer")/aapt"
           "$aapt" dump badging "$apk" > /tmp/asm-badging.txt
           head -5 /tmp/asm-badging.txt
-          grep -F "name='md.asmtransfer.sound' versionCode='7'" /tmp/asm-badging.txt
+          grep -F "name='md.asmtransfer.sound' versionCode='8'" /tmp/asm-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ASM-SOUND-APK

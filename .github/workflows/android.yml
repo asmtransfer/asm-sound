@@ -4,10 +4,8 @@ on:
   push:
     paths:
       - 'ASM_SOUND_Android_1.0_Beta.zip'
-      - '.github/workflows/android.yml'
 jobs:
   build:
-    if: ${{ hashFiles('ASM_SOUND_Android_1.0_Beta.zip') != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

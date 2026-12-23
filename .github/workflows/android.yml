@@ -88,9 +88,9 @@ jobs:
           assert len(files)==1, files
           p=files[0]
           s=p.read_text()
-          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>34',s)
+          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>35',s)
           assert n==1
-          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.13.1-beta"',s)
+          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.13.2-beta"',s)
           assert n==1
           p.write_text(s)
           PY
@@ -113,7 +113,7 @@ jobs:
           aapt="$(dirname "$signer")/aapt"
           "$aapt" dump badging "$apk" > /tmp/asm-badging.txt
           head -5 /tmp/asm-badging.txt
-          grep -F "name='md.asmtransfer.sound' versionCode='34'" /tmp/asm-badging.txt
+          grep -F "name='md.asmtransfer.sound' versionCode='35'" /tmp/asm-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ASM-SOUND-APK

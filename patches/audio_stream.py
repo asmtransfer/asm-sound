@@ -13,7 +13,7 @@ s=s[:i]+'''
   java.util.Map<String,String> headers=new java.util.HashMap<>();
   String range=null;
   for(java.util.Map.Entry<String,String> e:r.getRequestHeaders().entrySet())if(e.getKey().equalsIgnoreCase("Range"))range=e.getValue();
-  if(size>0){headers.put("Accept-Ranges","bytes");headers.put("Content-Length",Long.toString(size));}
+  if(size>0){headers.put("Accept-Ranges","bytes");headers.put("Cache-Control","no-store");headers.put("Content-Length",Long.toString(size));}
   if(size>0&&range!=null&&range.matches("bytes=[0-9]*-[0-9]*")){
    String[] parts=range.substring(6).split("-", -1);
    long start=parts[0].isEmpty()?Math.max(0,size-Long.parseLong(parts[1])):Long.parseLong(parts[0]);

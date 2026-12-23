@@ -23,19 +23,6 @@ jobs:
           archive=$(find . -maxdepth 1 -name 'ASM_SOUND_Android*.zip' -print -quit)
           unzip -q "$archive" -d source
           find source -name settings.gradle -o -name settings.gradle.kts
-      - name: Audit playback source
-        run: |
-          python3 - <<'PY'
-          import pathlib,re
-          p=next(pathlib.Path('source').glob('**/app/src/main/assets/index.html'))
-          s=p.read_text()
-          for name in ['play','load','draw','nextIndex','promote','prepare','restoreLibrary','savePosition']:
-              m=re.search(r'function\s+'+name+r'\s*\(',s)
-              if m: print(name,s[m.start():m.start()+6500])
-          for m in re.finditer(r'ended|onpause|visibilitychange|\.pause\(|\.suspend\(',s):
-              print(s[max(0,m.start()-100):m.start()+150])
-          PY
-          find source -name MainActivity.java -exec cat {} \;
       - name: Apply native media session
         run: python3 patches/media_session.py
       - name: Apply MediaStore library
@@ -68,6 +55,8 @@ jobs:
         run: python3 patches/playlist_playback.py
       - name: Apply smooth track transitions
         run: python3 patches/transition_fade.py
+      - name: Apply playback recovery
+        run: python3 patches/playback_recovery.py
       - name: Apply background playback service
         run: python3 patches/background_playback.py
       - name: Update launcher icon
@@ -103,9 +92,9 @@ jobs:
           assert len(files)==1, files
           p=files[0]
           s=p.read_text()
-          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>36',s)
+          s,n=re.subn(r'(versionCode\s*(?:=\s*)?)\d+',r'\g<1>37',s)
           assert n==1
-          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.14-beta"',s)
+          s,n=re.subn(r"""(versionName\s*(?:=\s*)?)["'][^"']+["']""",r'\g<1>"1.14.1-beta"',s)
           assert n==1
           p.write_text(s)
           PY
@@ -128,7 +117,7 @@ jobs:
           aapt="$(dirname "$signer")/aapt"
           "$aapt" dump badging "$apk" > /tmp/asm-badging.txt
           head -5 /tmp/asm-badging.txt
-          grep -F "name='md.asmtransfer.sound' versionCode='36'" /tmp/asm-badging.txt
+          grep -F "name='md.asmtransfer.sound' versionCode='37'" /tmp/asm-badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ASM-SOUND-APK

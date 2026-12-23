@@ -23,6 +23,19 @@ jobs:
           archive=$(find . -maxdepth 1 -name 'ASM_SOUND_Android*.zip' -print -quit)
           unzip -q "$archive" -d source
           find source -name settings.gradle -o -name settings.gradle.kts
+      - name: Audit playback source
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          p=next(pathlib.Path('source').glob('**/app/src/main/assets/index.html'))
+          s=p.read_text()
+          for name in ['play','load','draw','nextIndex','promote','prepare','restoreLibrary','savePosition']:
+              m=re.search(r'function\s+'+name+r'\s*\(',s)
+              if m: print(name,s[m.start():m.start()+6500])
+          for m in re.finditer(r'ended|onpause|visibilitychange|\.pause\(|\.suspend\(',s):
+              print(s[max(0,m.start()-100):m.start()+150])
+          PY
+          find source -name MainActivity.java -exec cat {} \;
       - name: Apply native media session
         run: python3 patches/media_session.py
       - name: Apply MediaStore library
